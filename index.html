@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>KGP — Kharagpur Town Guide | Founded by K. Aravind</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #070a12;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ===================================================
+       FULL-BLEED LOW-OPACITY KHARAGPUR PHOTO BACKDROP
+       =================================================== */
+    #backdropLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-color: #070a12;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transition: background 0.65s ease, opacity 0.55s ease;
+    }
+
+    #backdropPhoto {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      filter: saturate(1.1) contrast(1.05);
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+    }
+
+    /* Dark cinematic vignette so text stays razor sharp */
+    #backdropVignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(7, 10, 18, 0.15) 0%, rgba(7, 10, 18, 0.72) 85%),
+        linear-gradient(180deg, rgba(7, 10, 18, 0.45) 0%, rgba(7, 10, 18, 0.35) 45%, rgba(7, 10, 18, 0.80) 100%);
+    }
+
+    /* Ensure app screens always sit above the backdrop layers */
+    .screen {
+      display: none;
+      position: relative;
+      z-index: 10;
+    }
+    .screen.active { display: flex; animation: fadeUp 0.38s ease forwards; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 3D Vault Flip for QR Screen */
+    .vault-perspective { perspective: 1200px; }
+    .vault-card {
+      transform: rotateY(-78deg) scale(0.86);
+      opacity: 0;
+      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+    .vault-card.revealed {
+      transform: rotateY(0deg) scale(1);
+      opacity: 1;
+    }
+
+    /* KHARAGPUR Block Letter Drop */
+    .letter-tile {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(-95px) scale(1.32) rotate(-7deg);
+      transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .letter-tile.dropped {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(0deg);
+    }
+
+    /* OTP input boxes */
+    .otp-box {
+      width: 44px;
+      height: 52px;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .otp-box:focus {
+      outline: none;
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    /* Offline badge pulse */
+    @keyframes softPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .pulse-dot { animation: softPulse 2.1s infinite ease-in-out; }
+
+    /* ===================================================
+       10 UNIQUE BREAKING / CRACKING OVERLAY ENGINE
+       =================================================== */
+    #fxOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      pointer-events: none;
+      display: none;
+      overflow: hidden;
+    }
+    #fxOverlay.active { display: block; }
+
+    /* 1. Lightning Crack (Diagonal Split) */
+    .fx-lightning .half {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #0c172b 0%, #070a12 100%);
+      transition: transform 0.48s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.48s ease;
+    }
+    .fx-lightning .h1 {
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+      border-bottom: 3px solid #38bdf8;
+    }
+    .fx-lightning .h2 {
+      clip-path: polygon(100% 0, 100% 100%, 0 100%);
+      border-top: 3px solid #38bdf8;
+    }
+    .fx-lightning.go .h1 { transform: translate(-100%, -100%); opacity: 0; }
+    .fx-lightning.go .h2 { transform: translate(100%, 100%); opacity: 0; }
+
+    /* 2. Page-Crack (Vertical Center Tear) */
+    .fx-pagecrack .half {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, #1a1208 0%, #070a12 100%);
+      transition: transform 0.52s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.52s ease;
+    }
+    .fx-pagecrack .h1 {
+      clip-path: polygon(0 0, 52% 0, 46% 24%, 54% 48%, 45% 74%, 52% 100%, 0 100%);
+      border-right: 3px solid #f59e0b;
+    }
+    .fx-pagecrack .h2 {
+      clip-path: polygon(52% 0, 100% 0, 100% 100%, 52% 100%, 45% 74%, 54% 48%, 46% 24%);
+      border-left: 3px solid #f59e0b;
+    }
+    .fx-pagecrack.go .h1 { transform: translateX(-105%) rotate(-3deg); opacity: 0; }
+    .fx-pagecrack.go .h2 { transform: translateX(105%) rotate(3deg); opacity: 0; }
+
+    /* 3. Shockwave Shatter (Radial Pulse Ring) */
+    .fx-shockwave .ring {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 24px; height: 24px;
+      border-radius: 999px;
+      border: 6px solid #10b981;
+      transform: translate(-50%, -50%) scale(0.4);
+      opacity: 1;
+      box-shadow: 0 0 60px #10b981;
+      transition: transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.52s ease;
+    }
+    .fx-shockwave.go .ring { transform: translate(-50%, -50%) scale(55); opacity: 0; }
+
+    /* 4. Golden Gate Parting (Double-Door Slide) */
+    .fx-goldengate .door {
+      position: absolute; top: 0; bottom: 0; width: 51%;
+      background: linear-gradient(180deg, #271506 0%, #090705 100%);
+      border-color: #f59e0b;
+      transition: transform 0.56s cubic-bezier(0.7, 0, 0.2, 1);
+    }
+    .fx-goldengate .d1 { left: 0; border-right: 3px solid #f59e0b; }
+    .fx-goldengate .d2 { right: 0; border-left: 3px solid #f59e0b; }
+    .fx-goldengate.go .d1 { transform: translateX(-102%); }
+    .fx-goldengate.go .d2 { transform: translateX(102%); }
+
+    /* 5. Diagonal Iris Sweep (Diamond Wipe) */
+    .fx-iris .diamond {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle, rgba(244,63,94,0.85) 0%, #0b0609 70%);
+      clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%);
+      opacity: 0.95;
+      transition: clip-path 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+    .fx-iris.go .diamond {
+      clip-path: polygon(50% -40%, 140% 50%, 50% 140%, -40% 50%);
+      opacity: 0;
+    }
+
+    /* 6. Warm Curtain Wipe (Top-to-Bottom) */
+    .fx-curtain .sheet {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, #78350f 0%, #0f0a06 100%);
+      transform: translateY(0%);
+      transition: transform 0.48s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.48s ease;
+    }
+    .fx-curtain.go .sheet { transform: translateY(102%); opacity: 0.1; }
+
+    /* 7. 3D Flip-Card Break */
+    .fx-flip .card-plane {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #2e1065 0%, #070a12 100%);
+      transform: perspective(1000px) rotateY(0deg);
+      opacity: 0.92;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+    }
+    .fx-flip.go .card-plane { transform: perspective(1000px) rotateY(92deg); opacity: 0; }
+
+    /* 8. Horizontal Shutter Slide (Train Door) */
+    .fx-shutter .slat {
+      position: absolute; left: 0; right: 0; height: 51%;
+      background: linear-gradient(90deg, #083344 0%, #070a12 50%, #083344 100%);
+      transition: transform 0.5s cubic-bezier(0.7, 0, 0.2, 1);
+    }
+    .fx-shutter .s1 { top: 0; border-bottom: 3px solid #22d3ee; }
+    .fx-shutter .s2 { bottom: 0; border-top: 3px solid #22d3ee; }
+    .fx-shutter.go .s1 { transform: translateY(-102%); }
+    .fx-shutter.go .s2 { transform: translateY(102%); }
+
+    /* 9. Pulse Beacon Burst (Emergency Ping) */
+    .fx-beacon .ring {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 22px; height: 22px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.35);
+      border: 4px solid #ef4444;
+      transform: translate(-50%, -50%) scale(0.5);
+      opacity: 1;
+      transition: transform 0.48s ease-out, opacity 0.48s ease-out;
+    }
+    .fx-beacon.go .ring { transform: translate(-50%, -50%) scale(52); opacity: 0; }
+
+    /* 10. Glass Fracture Zoom */
+    .fx-glass .pane {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(129, 140, 248, 0.45), rgba(7, 10, 18, 0.92));
+      border: 2px solid rgba(165, 180, 252, 0.7);
+      transform: scale(1);
+      opacity: 0.9;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease;
+    }
+    .fx-glass.go .pane { transform: scale(1.85) rotate(3deg); opacity: 0; }
+
+    /* ===================================================
+       1.4s FULL-SCREEN CUSTOM SVG STORY ANIMATIONS
+       =================================================== */
+    #storyOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: rgba(7, 10, 18, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    #storyOverlay.active {
+      display: flex;
+      animation: storyFadeIn 0.2s ease forwards;
+    }
+    @keyframes storyFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    @keyframes bellSwing {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(22deg); }
+      45% { transform: rotate(-20deg); }
+      70% { transform: rotate(12deg); }
+      85% { transform: rotate(-7deg); }
+    }
+    .anim-bell { transform-origin: 120px 36px; animation: bellSwing 1.2s ease-in-out infinite; }
+
+    @keyframes rippleExpand {
+      0% { transform: scale(0.4); opacity: 0.95; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .anim-ripple { transform-origin: 120px 92px; animation: rippleExpand 1.1s ease-out infinite; }
+
+    @keyframes devoteeWalk {
+      0% { transform: translateX(-42px); opacity: 0.2; }
+      45% { transform: translateX(0px); opacity: 1; }
+      100% { transform: translateX(0px); opacity: 1; }
+    }
+    .anim-devotee { animation: devoteeWalk 0.7s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+    @keyframes armRaise {
+      0%, 30% { transform: rotate(20deg); }
+      55% { transform: rotate(-45deg); }
+      75% { transform: rotate(-28deg); }
+      100% { transform: rotate(-40deg); }
+    }
+    .anim-arm { transform-origin: 68px 142px; animation: armRaise 1.1s ease-in-out forwards; }
+
+    @keyframes batSwing {
+      0% { transform: rotate(-55deg); }
+      38% { transform: rotate(62deg); }
+      100% { transform: rotate(48deg); }
+    }
+    .anim-bat { transform-origin: 76px 132px; animation: batSwing 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) forwards; }
+
+    @keyframes ballSix {
+      0% { transform: translate(0, 0) scale(1); opacity: 0; }
+      28% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(130px, -110px) scale(0.65); opacity: 0.15; }
+    }
+    .anim-ball-six { animation: ballSix 1.1s cubic-bezier(0.18, 0.85, 0.3, 1) forwards; }
+
+    @keyframes trainRush {
+      0% { transform: scale(0.35) translateY(24px); opacity: 0.3; }
+      100% { transform: scale(1.35) translateY(0px); opacity: 1; }
+    }
+    .anim-train { transform-origin: 120px 115px; animation: trainRush 1.25s cubic-bezier(0.2, 0.85, 0.3, 1) forwards; }
+
+    @keyframes pinDrop {
+      0% { transform: translateY(-90px) scale(0.7); opacity: 0; }
+      55% { transform: translateY(0px) scale(1.08); opacity: 1; }
+      75% { transform: translateY(-10px) scale(1); }
+      100% { transform: translateY(0px) scale(1); opacity: 1; }
+    }
+    .anim-pin { animation: pinDrop 0.85s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+    @keyframes capFly {
+      0% { transform: translateY(24px) rotate(0deg); opacity: 0.3; }
+      100% { transform: translateY(-48px) rotate(18deg); opacity: 1; }
+    }
+    .anim-cap { transform-origin: 120px 90px; animation: capFly 1.1s ease-out forwards; }
+
+    @keyframes ecgDraw {
+      from { stroke-dashoffset: 320; }
+      to { stroke-dashoffset: 0; }
+    }
+    .anim-ecg { stroke-dasharray: 320; animation: ecgDraw 1.1s linear forwards; }
+
+    @keyframes panToss {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(-18deg) translateY(-10px); }
+      70% { transform: rotate(8deg) translateY(0px); }
+    }
+    .anim-pan { transform-origin: 95px 128px; animation: panToss 0.9s ease-in-out infinite; }
+
+    /* Content reveal animation when folder opens */
+    .folder-enter { animation: folderPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes folderPopIn {
+      from { opacity: 0; transform: scale(0.96) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-100">
+
+  <!-- Full-Bleed Low-Opacity Kharagpur Photo Backdrop Engine -->
+  <div id="backdropLayer"></div>
+  <img id="backdropPhoto" alt="Kharagpur Landmark Backdrop" />
+  <div id="backdropVignette"></div>
+
+  <!-- Breaking / Cracking Animation Overlay -->
+  <div id="fxOverlay" aria-hidden="true"></div>
+
+  <!-- 1.4s Custom SVG Story Animation Overlay -->
+  <div id="storyOverlay" aria-hidden="true">
+    <div id="storyStage" class="w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center"></div>
+    <p id="storyCaption" class="mt-4 text-sm font-black uppercase tracking-[0.28em] text-amber-300"></p>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[180] hidden px-5 py-3 rounded-2xl bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-2xl shadow-amber-500/30 flex items-center gap-2 max-w-[92vw]">
+    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    <span id="toastText">Notification</span>
+  </div>
+
+  <!-- =========================================================
+       STEP 1: ENCRYPTED +91 PHONE NUMBER & OTP LOGIN
+       ========================================================= -->
+  <section id="otpScreen" class="screen active min-h-screen w-full flex-col items-center justify-center p-5">
+    <div class="glass-card w-full max-w-md rounded-3xl p-7 sm:p-8 relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
+
+      <div class="text-center mb-6">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/25 mb-4 font-black text-slate-950 text-lg">
+          KGP
+        </div>
+        <p class="text-[11px] font-bold tracking-[0.26em] text-amber-400 uppercase">Encrypted Login</p>
+        <h1 class="text-3xl font-black text-white mt-1">Kharagpur Guide</h1>
+        <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Verify your mobile number once. Paid accounts stay unlocked for <span class="text-amber-300 font-semibold">lifetime access</span>.</p>
+      </div>
+
+      <!-- Phone Step -->
+      <div id="phoneStep">
+        <label class="block text-xs font-semibold text-slate-300 mb-2">Mobile Number (India)</label>
+        <div class="flex gap-2 mb-4">
+          <span class="px-3.5 py-3.5 rounded-2xl bg-white/5 border border-white/10 text-sm font-bold text-slate-200 flex items-center">+91</span>
+          <input id="phoneInput" type="tel" maxlength="10" inputmode="numeric" placeholder="9876543210" class="flex-1 px-4 py-3.5 rounded-2xl bg-white/5 border border-white/10 focus:border-amber-400/70 focus:outline-none text-base font-semibold tracking-wider text-white placeholder-slate-500" />
+        </div>
+        <button onclick="sendOTP()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition cursor-pointer">
+          Send OTP
+        </button>
+      </div>
+
+      <!-- OTP Step -->
+      <div id="otpStep" class="hidden">
+        <p class="text-xs text-slate-300 text-center mb-3">
+          Enter 6-digit OTP sent to <strong id="displayPhone" class="text-amber-300"></strong>
+          <button onclick="backToPhone()" class="ml-1.5 underline text-slate-400 hover:text-white cursor-pointer">Change</button>
+        </p>
+        <div class="flex justify-center gap-2 mb-5">
+          <input class="otp-box" maxlength="1" inputmode="numeric" oninput="otpNext(this,0)" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" oninput="otpNext(this,1)" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" oninput="otpNext(this,2)" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" oninput="otpNext(this,3)" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" oninput="otpNext(this,4)" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" oninput="otpNext(this,5)" />
+        </div>
+        <button onclick="verifyOTP()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition cursor-pointer">
+          Verify &amp; Continue
+        </button>
+        <button onclick="resendOTP()" class="w-full mt-2.5 py-2 text-xs text-slate-400 hover:text-amber-300 cursor-pointer">Resend OTP</button>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-center gap-2 text-[11px] text-slate-400">
+        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        <span>HTTPS Encrypted • Bound to Your Phone Number</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STEP 2: CUSTOM BRANDED "KGP OFFICIAL PASS" ₹2 QR VAULT
+       ========================================================= -->
+  <section id="qrVaultScreen" class="screen min-h-screen w-full flex-col items-center justify-center p-5 vault-perspective">
+    <div id="vaultCard" class="vault-card glass-card w-full max-w-md rounded-3xl p-7 text-center relative overflow-hidden">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500"></div>
+
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-[10px] font-extrabold tracking-widest uppercase text-amber-300 mb-3">
+        One-Time Lifetime Pass
+      </span>
+      <h2 class="text-2xl font-black text-white tracking-tight">KGP Official Pass</h2>
+      <p class="text-xs text-slate-300 mt-1 mb-5">Pay <strong class="text-amber-400 text-sm">₹2 once</strong> via any UPI app to permanently unlock your verified number.</p>
+
+      <!-- Branded KGP QR Frame (NO personal name displayed) -->
+      <div class="mx-auto w-56 h-56 rounded-2xl bg-white p-3 shadow-2xl shadow-amber-500/20 flex items-center justify-center relative overflow-hidden mb-3">
+        <img id="customQrImg" class="w-full h-full object-contain hidden" alt="KGP Official UPI QR" />
+        <svg id="defaultQrSvg" viewBox="0 0 120 120" class="w-full h-full">
+          <rect width="120" height="120" fill="#ffffff"/>
+          <rect x="8" y="8" width="32" height="32" rx="4" fill="#0b0f19"/><rect x="14" y="14" width="20" height="20" rx="2" fill="#fff"/><rect x="18" y="18" width="12" height="12" fill="#0b0f19"/>
+          <rect x="80" y="8" width="32" height="32" rx="4" fill="#0b0f19"/><rect x="86" y="14" width="20" height="20" rx="2" fill="#fff"/><rect x="90" y="18" width="12" height="12" fill="#0b0f19"/>
+          <rect x="8" y="80" width="32" height="32" rx="4" fill="#0b0f19"/><rect x="14" y="86" width="20" height="20" rx="2" fill="#fff"/><rect x="18" y="90" width="12" height="12" fill="#0b0f19"/>
+          <rect x="48" y="10" width="6" height="6" fill="#0b0f19"/><rect x="60" y="10" width="12" height="6" fill="#0b0f19"/>
+          <rect x="48" y="22" width="12" height="6" fill="#0b0f19"/><rect x="66" y="22" width="6" height="12" fill="#0b0f19"/>
+          <rect x="10" y="48" width="12" height="6" fill="#0b0f19"/><rect x="28" y="48" width="6" height="12" fill="#0b0f19"/>
+          <rect x="10" y="64" width="6" height="8" fill="#0b0f19"/><rect x="22" y="60" width="12" height="6" fill="#0b0f19"/>
+          <rect x="80" y="48" width="12" height="6" fill="#0b0f19"/><rect x="98" y="48" width="14" height="6" fill="#0b0f19"/>
+          <rect x="86" y="60" width="8" height="12" fill="#0b0f19"/><rect x="100" y="66" width="12" height="6" fill="#0b0f19"/>
+          <rect x="48" y="80" width="12" height="6" fill="#0b0f19"/><rect x="66" y="80" width="12" height="12" fill="#0b0f19"/>
+          <rect x="48" y="94" width="6" height="18" fill="#0b0f19"/><rect x="60" y="100" width="16" height="10" fill="#0b0f19"/>
+          <rect x="84" y="84" width="10" height="10" fill="#0b0f19"/><rect x="100" y="96" width="12" height="14" fill="#0b0f19"/>
+          <rect x="42" y="42" width="36" height="36" rx="8" fill="#f59e0b" stroke="#fff" stroke-width="3"/>
+          <text x="60" y="65" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="900" fill="#0b0f19">KGP</text>
+        </svg>
+      </div>
+
+      <label class="inline-flex items-center gap-1.5 text-[11px] text-amber-300 hover:text-amber-200 underline cursor-pointer mb-5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        <span>Upload / Swap Your KGP QR Image</span>
+        <input type="file" accept="image/*" class="hidden" onchange="uploadSlotPhoto(event, 'qr')" />
+      </label>
+
+      <button onclick="confirmLifetimePayment()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm shadow-xl shadow-amber-500/25 transition cursor-pointer">
+        I Paid ₹2 — Unlock Lifetime Access
+      </button>
+      <p class="text-[11px] text-slate-400 mt-3">Scan with PhonePe, Google Pay, or Paytm • No recurring charges.</p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       STEP 3: K. ARAVIND FOUNDER INTRO + "KHARAGPUR" DROP
+       ========================================================= -->
+  <section id="introScreen" class="screen min-h-screen w-full flex-col items-center justify-center p-5 relative">
+    <button onclick="skipIntroToHome()" class="fixed top-5 right-5 z-30 px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-200 cursor-pointer">
+      Skip Intro →
+    </button>
+
+    <div class="w-full max-w-2xl text-center">
+      <div class="relative mx-auto w-28 h-28 mb-5">
+        <div class="w-full h-full rounded-full bg-gradient-to-br from-amber-400 to-amber-600 p-1 shadow-2xl shadow-amber-500/30">
+          <div class="w-full h-full rounded-full bg-slate-900 flex items-center justify-center overflow-hidden">
+            <img id="introFounderImg" class="w-full h-full object-cover hidden" alt="K. Aravind" />
+            <span id="introFounderInitials" class="text-3xl font-black text-amber-400">KA</span>
+          </div>
+        </div>
+        <label title="Upload Founder Photo" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 flex items-center justify-center shadow-lg cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <input type="file" accept="image/*" class="hidden" onchange="uploadSlotPhoto(event, 'founder')" />
+        </label>
+      </div>
+
+      <p class="text-xs font-bold uppercase tracking-[0.26em] text-amber-400 mb-1">Creator &amp; Founder</p>
+      <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight mb-2">K. Aravind</h2>
+      <p class="text-sm text-slate-300 max-w-md mx-auto">Presenting Kharagpur’s clean, offline-ready digital guide — built for every local &amp; visitor.</p>
+
+      <div id="letterStage" class="mt-12 min-h-[76px] flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5"></div>
+      <p id="introSub" class="text-[11px] tracking-[0.32em] uppercase text-amber-300/80 mt-5 opacity-0 transition-opacity duration-700">
+        Junction of Heritage • Food • Community
+      </p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MAIN APP SHELL (COMPACT SYMBOL GRID + 10 FOLDERS)
+       ========================================================= -->
+  <div id="appShell" class="screen min-h-screen w-full flex-col pb-24">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 w-full px-4 sm:px-6 py-3 bg-[#070a12]/80 backdrop-blur-xl border-b border-white/10">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+        <button onclick="navigateToHome()" class="flex items-center gap-2.5 cursor-pointer">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center font-black text-slate-950 text-xs shadow-md shadow-amber-500/20">KGP</div>
+          <div class="text-left">
+            <div class="text-sm font-black text-white leading-none">KGP</div>
+            <div class="text-[10px] text-amber-300/85">Kharagpur Guide</div>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[10px] font-bold text-emerald-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+            Offline
+          </span>
+
+          <button id="muteBtn" onclick="toggleMute()" title="Toggle Sound" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-amber-400 cursor-pointer">
+            <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+            <svg id="soundOffIcon" class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+          </button>
+
+          <button onclick="openModal('photosModal')" title="Founder & Manage KGP Photos" class="w-9 h-9 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 flex items-center justify-center font-bold text-xs text-amber-300 overflow-hidden cursor-pointer">
+            <img id="headerFounderImg" class="w-full h-full object-cover hidden" alt="KA" />
+            <span id="headerFounderInitials">KA</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 flex-1">
+      <!-- Smart Search Bar -->
+      <div class="mb-6 relative">
+        <svg class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+        <input id="searchInput" type="text" oninput="handleSearch(this.value)" placeholder="Search Kharida, Solapuri Mata, Dhobighat, Swiggy, IIT..." class="w-full pl-12 pr-10 py-3.5 rounded-2xl bg-white/[0.07] border border-white/15 focus:border-amber-400/70 focus:bg-white/[0.1] focus:outline-none text-sm text-white placeholder-slate-400 transition" />
+        <button id="clearSearchBtn" onclick="navigateToHome()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <!-- HOME VIEW: COMPACT SYMBOL-FIRST ICON GRID -->
+      <div id="homeView">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.26em] text-amber-400">Tap Any Symbol to Unlock</p>
+            <h2 class="text-xl sm:text-2xl font-black text-white tracking-tight">KGP Directory</h2>
+          </div>
+          <button onclick="openModal('photosModal')" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-semibold text-amber-300 cursor-pointer">
+            Manage Photos
+          </button>
+        </div>
+
+        <div id="symbolGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3 sm:gap-4">
+          <!-- Compact glowing app icons generated by JS -->
+        </div>
+      </div>
+
+      <!-- SEARCH RESULTS VIEW -->
+      <div id="searchResultsView" class="hidden">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-bold text-white">Search Results</h3>
+          <span id="searchCount" class="text-xs text-amber-300 font-semibold">0 found</span>
+        </div>
+        <div id="searchResultsList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- OPENED FOLDER DETAIL VIEW -->
+      <div id="categoryView" class="hidden">
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <button onclick="navigateToHome()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white cursor-pointer">
+            ← Symbols
+          </button>
+          <span id="categoryBadge" class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-[10px] font-bold text-amber-300 uppercase tracking-wider">Verified</span>
+        </div>
+
+        <div class="flex items-center gap-3.5 mb-5">
+          <div id="categoryIconBox" class="w-14 h-14 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-3xl shrink-0"></div>
+          <div>
+            <h2 id="categoryTitle" class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight"></h2>
+            <p id="categorySubtitle" class="text-xs sm:text-sm text-slate-300 mt-0.5"></p>
+          </div>
+        </div>
+
+        <div id="categoryItemsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </main>
+
+    <!-- Bottom Quick Navigation -->
+    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md glass-card rounded-2xl p-1.5 flex items-center gap-1">
+      <button onclick="navigateToHome()" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+        <span>🏠</span> Home
+      </button>
+      <button onclick="openModal('aiModal')" class="flex-1 py-2.5 px-3 rounded-xl hover:bg-white/10 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+        <span>✨</span> AI Guide
+      </button>
+      <button onclick="openModal('messageModal')" class="flex-1 py-2.5 px-3 rounded-xl hover:bg-white/10 text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+        <span>💬</span> Founder
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: MANAGE KGP PHOTOS (Permanent localStorage Backdrops) -->
+  <div id="photosModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="glass-card w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-black text-white">Manage KGP Photos</h3>
+          <p class="text-[11px] text-slate-400">Saved permanently on this device for low-opacity folder backdrops</p>
+        </div>
+        <button onclick="closeModal('photosModal')" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-2.5" id="photoSlotsContainer"></div>
+      <div class="p-4 border-t border-white/10 flex items-center justify-between gap-2">
+        <button onclick="clearAllPhotos()" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 cursor-pointer">Reset Default</button>
+        <button onclick="logoutSession()" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-400/25 text-xs font-semibold text-red-300 cursor-pointer">Lock / Switch Phone</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AI ASSISTANT -->
+  <div id="aiModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="glass-card w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col max-h-[84vh]">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-white">KGP AI Assistant</h3>
+          <p class="text-[11px] text-slate-400">Instant lookup across all 10 folders</p>
+        </div>
+        <button onclick="closeModal('aiModal')" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <div id="aiMessages" class="p-4 overflow-y-auto space-y-3 flex-1 text-sm">
+        <div class="bg-white/5 border border-white/10 rounded-2xl p-3.5 text-slate-200 max-w-[92%]">
+          Namaste! Ask me about <strong>Kharida</strong>, <strong>Solapuri Mata</strong>, <strong>Dhobighat</strong>, <strong>Malancha food stalls</strong>, <strong>Swiggy</strong>, <strong>IIT Kharagpur</strong>, or <strong>hospitals</strong>.
+        </div>
+      </div>
+      <form onsubmit="submitAI(event)" class="p-3.5 border-t border-white/10 flex gap-2">
+        <input id="aiInput" type="text" placeholder="Ask about Kharagpur..." class="flex-1 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-amber-400/60 focus:outline-none text-sm text-white" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm cursor-pointer">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: FOUNDER MESSAGE BOX -->
+  <div id="messageModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="glass-card w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Message K. Aravind</h3>
+          <p class="text-[11px] text-slate-400">Suggest new spots or corrections</p>
+        </div>
+        <button onclick="closeModal('messageModal')" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="submitFounderMsg(event)" class="p-5 space-y-3.5">
+        <input id="msgName" required type="text" placeholder="Your Name" class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-amber-400/60 focus:outline-none text-sm text-white" />
+        <select id="msgTopic" class="w-full px-3.5 py-2.5 rounded-xl bg-[#111827] border border-white/10 text-sm text-white">
+          <option>Add Food / Tea Spot</option>
+          <option>Add Street / Shop Detail</option>
+          <option>Playground / Temple Update</option>
+          <option>Correction / Feedback</option>
+        </select>
+        <textarea id="msgBody" required rows="3" placeholder="Share exact place name, landmark, timings..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 focus:border-amber-400/60 focus:outline-none text-sm text-white resize-none"></textarea>
+        <button type="submit" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm cursor-pointer">Send to Founder</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SCRIPTS: AUDIO, PHOTO STORAGE, AUTH, FX & MASTER DATA
+       ========================================================= -->
+  <script>
+    // ---------- Photo Slot Registry (localStorage) ----------
+    const PHOTO_SLOTS = [
+      { key: 'station', label: 'Kharagpur Railway Station (Sunset)', desc: 'Used on Home, Localities, Apps, Shopping, Emergency' },
+      { key: 'redstation', label: 'Red Station Building', desc: 'Used on Railway & Transport folder' },
+      { key: 'iit', label: 'IIT Kharagpur Main Building', desc: 'Used on Education Hub folder' },
+      { key: 'temple', label: 'Temple Backdrop', desc: 'Used on Temples & Festivals folders' },
+      { key: 'park', label: 'Park / Green Ground Backdrop', desc: 'Used on Playgrounds & Parks folder' },
+      { key: 'food', label: 'Warm Restaurant Interior', desc: 'Used on Food & Dining folder' },
+      { key: 'founder', label: 'Founder Photo (K. Aravind)', desc: 'Shown on Intro & Header button' },
+      { key: 'qr', label: 'Custom KGP ₹2 UPI QR Code', desc: 'Shown on KGP Official Pass vault screen' }
+    ];
+
+    function getSavedPhotos() {
+      try { return JSON.parse(localStorage.getItem('kgp_photos_v2') || '{}'); } catch { return {}; }
+    }
+
+    function savePhoto(slot, dataUrl) {
+      try {
+        const all = getSavedPhotos();
+        all[slot] = dataUrl;
+        localStorage.setItem('kgp_photos_v2', JSON.stringify(all));
+      } catch (e) {
+        showToast('Image too large to store—try a smaller photo.');
+      }
+      applySavedMedia();
+      renderPhotoSlots();
+    }
+
+    function uploadSlotPhoto(e, slot) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        savePhoto(slot, ev.target.result);
+        showToast(`Saved "${slot}" photo!`);
+      };
+      r.readAsDataURL(f);
+    }
+
+    function clearAllPhotos() {
+      localStorage.removeItem('kgp_photos_v2');
+      applySavedMedia();
+      renderPhotoSlots();
+      showToast('Reset to built-in Kharagpur backdrops.');
+    }
+
+    function renderPhotoSlots() {
+      const saved = getSavedPhotos();
+      document.getElementById('photoSlotsContainer').innerHTML = PHOTO_SLOTS.map(s => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">${s.label}</div>
+            <div class="text-[10px] text-slate-400 truncate">${saved[s.key] ? 'Custom photo active' : s.desc}</div>
+          </div>
+          <label class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/30 text-[11px] font-bold text-amber-300 cursor-pointer">
+            ${saved[s.key] ? 'Swap' : 'Upload'}
+            <input type="file" accept="image/*" class="hidden" onchange="uploadSlotPhoto(event, '${s.key}')" />
+          </label>
+        </div>
+      `).join('');
+    }
+
+    // SVG Procedural Fallback Backdrops (High-res aesthetic Kharagpur silhouettes)
+    const FALLBACK_BG = {
+      station: 'radial-gradient(circle at 75% 22%, rgba(251,146,60,0.40), transparent 48%), radial-gradient(circle at 20% 78%, rgba(168,85,247,0.22), transparent 50%), linear-gradient(180deg, #1b1019 0%, #090d18 65%, #070a12 100%)',
+      redstation: 'radial-gradient(circle at 50% 25%, rgba(239,68,68,0.34), transparent 50%), linear-gradient(180deg, #1e0b10 0%, #080d1a 70%, #070a12 100%)',
+      iit: 'radial-gradient(circle at 30% 20%, rgba(99,102,241,0.36), transparent 50%), radial-gradient(circle at 80% 80%, rgba(56,189,248,0.24), transparent 48%), linear-gradient(180deg, #0d1026 0%, #070a12 100%)',
+      temple: 'radial-gradient(circle at 50% 18%, rgba(245,158,11,0.38), transparent 50%), radial-gradient(circle at 20% 80%, rgba(220,38,38,0.25), transparent 50%), linear-gradient(180deg, #1c0b06 0%, #070a12 100%)',
+      park: 'radial-gradient(circle at 60% 20%, rgba(16,185,129,0.36), transparent 52%), radial-gradient(circle at 15% 85%, rgba(34,197,94,0.20), transparent 48%), linear-gradient(180deg, #071b14 0%, #070a12 100%)',
+      food: 'radial-gradient(circle at 50% 25%, rgba(245,158,11,0.34), transparent 52%), radial-gradient(circle at 85% 75%, rgba(220,38,38,0.22), transparent 50%), linear-gradient(180deg, #1a0d06 0%, #070a12 100%)'
+    };
+
+    // ---------- Custom SVG Story Scenes (1.4s per symbol) ----------
+    const STORY_SCENES = {
+      temples: {
+        caption: 'Ringing the Temple Bell',
+        svg: `<svg viewBox="0 0 240 200" class="w-full h-full">
+          <defs><radialGradient id="tg" cx="50%" cy="40%" r="55%"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.35"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="120" cy="92" r="85" fill="url(#tg)"/>
+          <path d="M55 180 L55 75 Q120 12 185 75 L185 180" fill="none" stroke="#f59e0b" stroke-width="5" stroke-opacity="0.8"/>
+          <circle class="anim-ripple" cx="120" cy="92" r="24" fill="none" stroke="#fbbf24" stroke-width="3"/>
+          <g class="anim-bell">
+            <line x1="120" y1="36" x2="120" y2="62" stroke="#fcd34d" stroke-width="4"/>
+            <path d="M98 106 Q102 64 120 62 Q138 64 142 106 Z" fill="#f59e0b" stroke="#fef3c7" stroke-width="2"/>
+            <circle cx="120" cy="110" r="6" fill="#fef3c7"/>
+          </g>
+          <g class="anim-devotee">
+            <circle cx="62" cy="120" r="11" fill="#fde68a"/>
+            <path d="M48 178 Q50 138 62 135 Q74 138 76 178 Z" fill="#ea580c"/>
+            <g class="anim-arm"><line x1="68" y1="142" x2="108" y2="104" stroke="#fde68a" stroke-width="7" stroke-linecap="round"/></g>
+          </g>
+        </svg>`
+      },
+      grounds: {
+        caption: 'Hitting a Massive SIX!',
+        svg: `<svg viewBox="0 0 240 200" class="w-full h-full">
+          <line x1="20" y1="176" x2="220" y2="176" stroke="#10b981" stroke-width="4" stroke-opacity="0.5"/>
+          <circle cx="62" cy="108" r="11" fill="#d1fae5"/>
+          <path d="M48 174 L54 124 L72 124 L78 174 Z" fill="#10b981"/>
+          <g class="anim-bat">
+            <rect x="74" y="128" width="12" height="58" rx="3" fill="#f59e0b" stroke="#fef3c7" stroke-width="2"/>
+            <rect x="77" y="106" width="6" height="24" rx="2" fill="#0f172a"/>
+          </g>
+          <g class="anim-ball-six">
+            <circle cx="96" cy="138" r="9" fill="#ef4444" stroke="#fecaca" stroke-width="2"/>
+            <text x="165" y="54" fill="#34d399" font-size="22" font-weight="900">SIX!</text>
+          </g>
+        </svg>`
+      },
+      food: {
+        caption: 'Sizzling Hot from Malancha',
+        svg: `<svg viewBox="0 0 240 200" class="w-full h-full">
+          <g class="anim-pan">
+            <path d="M55 126 Q120 172 185 126 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="4"/>
+            <line x1="185" y1="126" x2="220" y2="112" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="98" cy="112" r="7" fill="#fb923c"/><circle cx="122" cy="100" r="8" fill="#facc15"/><circle cx="148" cy="114" r="6" fill="#ef4444"/>
+          </g>
+          <path d="M95 86 Q88 68 98 52" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+          <path d="M122 80 Q114 58 126 42" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+          <path d="M148 88 Q142 66 152 50" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+        </svg>`
+      },
+      localities: {
+        caption: 'Mapping Every Locality',
+        svg: `<svg viewBox="0 0 240 200" class="w-full h-full">
+          <ellipse class="anim-ripple" cx="120" cy="148" rx="48" ry="18" fill="none" stroke="#f59e0b" stroke-width="3"/>
+          <g class="anim-pin">
+            <path d="M120 42 C92 42 74 64 74 88 C74 120 120 156 120 156 C120 156 166 120 166 88 C166 64 148 42 120 42 Z" fill="#f59e0b" stroke="#fef3c7" stroke-width="3"/>
+            <circle cx="120" cy="88" r="16" fill="#0f172a"/>
+          </g>
+        </svg>`
+      },
+      festivals: {
+        caption: 'Lights & Celebrations',
+        svg: `<svg viewBox="0 0 240 200" class="w-full h-full">
+          <circle class="anim-ripple" cx="120" cy="70" r="30" fill="none" stroke="#fb7185" stroke-width="4" stroke-dasharray="6 8"/>
+          <path d="M72 146 Q120 184 168 146 Z" fill="#e11d48" stroke="#fecdd3" stroke-width="3"/>
+          <path d="M120 100 Q138 124 120 144 Q102 124 120 100 Z" fill="#facc15"/>
+        </svg>`
+      },
+      transport: {
+        caption: 'Kharagpur Jn Express',
+        svg: `<svg viewBox="0 0 240 200" class="w-full h-full">
+          <line x1="100" y1="90" x2="25" y2="188" stroke="#22d3ee" stroke-width="4" opacity="0.5"/>
+          <line x1="140" y1="90" x2="215" y2="188" stroke="#22d3ee" stroke-width="4" opacity="0.5"/>
+          <g class="anim-train">
+            <rect x="76" y="72" width="88" height="82" rx="16" fill="#0e7490" stroke="#a5f3fc" stroke-width="3"/>
+            <rect x="88" y="86" width="64" height="28" rx="6" fill="#082f49"/>
+            <circle cx="120" cy="134" r="10" fill="#fef08a"/>
+          </g>
+        </svg>`
+      },
+      shopping: {
+        caption: 'Gole Bazar & Malls',
+        svg: `<svg viewBox="0 0 240 200" class="w-full h-full">
+          <rect x="74" y="76" width="92" height="90" rx="14" fill="#a855f7" stroke="#f3e8ff" stroke-width="3"/>
+          <path d="M96 76 Q96 42 120 42 Q144 42 144 76" fill="none" stroke="#f3e8ff" stroke-width="5"/>
+          <circle class="anim-ripple" cx="120" cy="120" r="24" fill="none" stroke="#facc15" stroke-width="3"/>
+        </svg>`
+      },
+      apps: {
+        caption: 'Useful KGP Apps',
+        svg: `<svg viewBox="0 0 240 200" class="w-full h-full">
+          <rect x="78" y="34" width="84" height="136" rx="18" fill="#0f172a" stroke="#38bdf8" stroke-width="4"/>
+          <circle class="anim-ripple" cx="120" cy="100" r="22" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <rect x="96" y="64" width="20" height="20" rx="5" fill="#38bdf8"/>
+          <rect x="124" y="64" width="20" height="20" rx="5" fill="#f59e0b"/>
+          <rect x="96" y="92" width="20" height="20" rx="5" fill="#10b981"/>
+          <rect x="124" y="92" width="20" height="20" rx="5" fill="#f43f5e"/>
+        </svg>`
+      },
+      emergency: {
+        caption: '24/7 Care & Helpline',
+        svg: `<svg viewBox="0 0 240 200" class="w-full h-full">
+          <rect x="102" y="42" width="36" height="92" rx="8" fill="#ef4444"/>
+          <rect x="74" y="70" width="92" height="36" rx="8" fill="#ef4444"/>
+          <polyline class="anim-ecg" points="16,158 76,158 92,130 108,180 124,142 138,158 224,158" fill="none" stroke="#fca5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`
+      },
+      education: {
+        caption: 'IIT Kharagpur & Schools',
+        svg: `<svg viewBox="0 0 240 200" class="w-full h-full">
+          <path d="M52 148 Q120 126 188 148 L188 166 Q120 144 52 166 Z" fill="#818cf8"/>
+          <g class="anim-cap">
+            <polygon points="120,66 176,92 120,118 64,92" fill="#c7d2fe" stroke="#4f46e5" stroke-width="3"/>
+            <rect x="94" y="106" width="52" height="16" rx="4" fill="#6366f1"/>
+          </g>
+        </svg>`
+      }
+    };
+
+    function playStoryAndOpen(id, callback) {
+      const scene = STORY_SCENES[id];
+      if (!scene) { callback(); return; }
+      const ov = document.getElementById('storyOverlay');
+      document.getElementById('storyStage').innerHTML = scene.svg;
+      document.getElementById('storyCaption').textContent = scene.caption;
+      ov.classList.add('active');
+      setTimeout(callback, 1150);
+      setTimeout(() => { ov.classList.remove('active'); document.getElementById('storyStage').innerHTML = ''; }, 1400);
+    }
+
+    function openFolder(id) {
+      const f = kgpFolders.find(x => x.id === id);
+      if (!f) return;
+      if (sfx[f.sound]) sfx[f.sound]();
+      setBackdrop(f.bg);
+      playStoryAndOpen(f.id, () => {
+        document.getElementById('homeView').classList.add('hidden');
+        document.getElementById('searchResultsView').classList.add('hidden');
+        const v = document.getElementById('categoryView');
+        v.classList.remove('hidden', 'folder-enter');
+        void v.offsetWidth;
+        v.classList.add('folder-enter');
+        document.getElementById('categoryIconBox').textContent = f.symbol;
+        document.getElementById('categoryBadge').textContent = f.badge;
+        document.getElementById('categoryTitle').textContent = f.title;
+        document.getElementById('categorySubtitle').textContent = f.subtitle;
+        document.getElementById('categoryItemsGrid').innerHTML = f.items.map(i => `
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold ${f.accent} uppercase tracking-wider mb-1.5">${i.tag}</span>
+              <h4 class="text-base font-bold text-white mb-1">${i.name}</h4>
+              <p class="text-xs text-slate-300 leading-relaxed mb-3.5">${i.desc}</p>
+            </div>
+            <a href="${i.link}" target="_blank" rel="noopener noreferrer" onclick="sfx.click()" class="inline-flex items-center justify-center w-full py-2.5 rounded-xl bg-white/10 hover:bg-amber-400 hover:text-slate-950 border border-white/10 text-xs font-bold text-white transition">
+              ${i.linkLabel || 'Open in Maps'} →
+            </a>
+          </div>
+        `).join('');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    function navigateToHome() {
+      sfx.click();
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('searchResultsView').classList.add('hidden');
+      document.getElementById('categoryView').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+      setBackdrop('station');
+    }
+
+    function handleSearch(q) {
+      const term = q.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !term);
+      if (!term) { navigateToHome(); return; }
+      const hits = [];
+      kgpFolders.forEach(f => f.items.forEach(i => {
+        if (i.name.toLowerCase().includes(term) || i.desc.toLowerCase().includes(term) || f.title.toLowerCase().includes(term)) {
+          hits.push({ ...i, folderTitle: f.title, accent: f.accent });
+        }
+      }));
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('categoryView').classList.add('hidden');
+      document.getElementById('searchResultsView').classList.remove('hidden');
+      document.getElementById('searchCount').textContent = `${hits.length} found`;
+      document.getElementById('searchResultsList').innerHTML = hits.length
+        ? hits.map(h => `
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase ${h.accent} mb-1">${h.folderTitle}</p>
+              <h4 class="text-base font-bold text-white mb-1">${h.name}</h4>
+              <p class="text-xs text-slate-300 mb-3">${h.desc}</p>
+            </div>
+            <a href="${h.link}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-amber-300 hover:underline">${h.linkLabel || 'Open in Maps'} →</a>
+          </div>`).join('')
+        : `<div class="col-span-full glass-card rounded-2xl p-6 text-center text-sm text-slate-300">No matches for "${q}". Tap <strong>Founder</strong> below to suggest it!</div>`;
+    }
+
+    // Modals, AI Assistant & Founder Messages
+    function openModal(id) { sfx.click(); const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeModal(id) { sfx.click(); const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    function appendAI(html, isUser = false) {
+      const box = document.getElementById('aiMessages');
+      const d = document.createElement('div');
+      d.className = isUser ? 'ml-auto bg-amber-400 text-slate-950 font-semibold rounded-2xl p-3 max-w-[85%]' : 'bg-white/5 border border-white/10 text-slate-200 rounded-2xl p-3 max-w-[92%]';
+      d.innerHTML = html; box.appendChild(d); box.scrollTop = box.scrollHeight;
+    }
+    function submitAI(e) {
+      e.preventDefault();
+      const inp = document.getElementById('aiInput');
+      const v = inp.value.trim(); if (!v) return;
+      appendAI(v, true); inp.value = '';
+      const words = v.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+      const matches = [];
+      kgpFolders.forEach(f => f.items.forEach(i => {
+        if (words.some(w => i.name.toLowerCase().includes(w) || i.desc.toLowerCase().includes(w))) {
+          matches.push(`<strong>${i.name}</strong> (${f.short}) — ${i.desc}`);
+        }
+      }));
+      setTimeout(() => appendAI(matches.length ? matches.slice(0, 3).join('<br><br>') : 'Try asking about <strong>Kharida</strong>, <strong>Solapuri Mata</strong>, <strong>Dhobighat</strong>, <strong>Swiggy</strong>, <strong>IIT</strong>, or <strong>hospitals</strong>.'), 240);
+    }
+
+    function submitFounderMsg(e) {
+      e.preventDefault();
+      const list = JSON.parse(localStorage.getItem('kgp_suggestions') || '[]');
+      list.push({ name: document.getElementById('msgName').value, topic: document.getElementById('msgTopic').value, body: document.getElementById('msgBody').value, time: new Date().toISOString() });
+      localStorage.setItem('kgp_suggestions', JSON.stringify(list));
+      document.getElementById('msgName').value = ''; document.getElementById('msgBody').value = '';
+      closeModal('messageModal');
+      showToast('Suggestion saved for K. Aravind!');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+
+    // Boot
+    renderPhotoSlots();
+    applySavedMedia();
+
+    // ---------- Sound Effects (Web Audio API) ----------
+    let audioMuted = false;
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function playTone(freq, dur, type = 'sine', vol = 0.14) {
+      if (audioMuted) return;
+      try {
+        const ctx = getCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+    const sfx = {
+      click: () => playTone(620, 0.08, 'triangle', 0.1),
+      chime: () => { playTone(523, 0.18, 'sine', 0.12); setTimeout(() => playTone(659, 0.22, 'sine', 0.12), 110); },
+      bell: () => { playTone(880, 0.9, 'sine', 0.15); playTone(1320, 0.5, 'triangle', 0.08); },
+      hit: () => { playTone(160, 0.18, 'square', 0.16); setTimeout(() => playTone(480, 0.15, 'sawtooth', 0.08), 80); },
+      sizzle: () => playTone(1400, 0.22, 'sawtooth', 0.05),
+      train: () => { playTone(190, 0.35, 'sawtooth', 0.09); setTimeout(() => playTone(150, 0.35, 'sawtooth', 0.09), 220); },
+      drum: () => playTone(95, 0.22, 'sine', 0.22)
+    };
+    function toggleMute() {
+      audioMuted = !audioMuted;
+      document.getElementById('soundOnIcon').classList.toggle('hidden', audioMuted);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', !audioMuted);
+      showToast(audioMuted ? 'Sound muted' : 'Sound enabled');
+    }
+
+    // ---------- Backdrop & Saved Media ----------
+    function setBackdrop(key) {
+      const saved = getSavedPhotos();
+      const layer = document.getElementById('backdropLayer');
+      const img = document.getElementById('backdropPhoto');
+      if (saved[key]) {
+        img.src = saved[key];
+        img.style.opacity = '0.30';
+        layer.style.background = FALLBACK_BG[key] || FALLBACK_BG.station;
+      } else {
+        img.removeAttribute('src');
+        img.style.opacity = '0';
+        layer.style.background = FALLBACK_BG[key] || FALLBACK_BG.station;
+      }
+    }
+
+    function applySavedMedia() {
+      const saved = getSavedPhotos();
+      const setImg = (id, fallbackId, data) => {
+        const el = document.getElementById(id);
+        const fb = fallbackId ? document.getElementById(fallbackId) : null;
+        if (!el) return;
+        if (data) {
+          el.src = data;
+          el.classList.remove('hidden');
+          if (fb) fb.classList.add('hidden');
+        } else {
+          el.classList.add('hidden');
+          if (fb) fb.classList.remove('hidden');
+        }
+      };
+      setImg('customQrImg', 'defaultQrSvg', saved.qr);
+      setImg('introFounderImg', 'introFounderInitials', saved.founder);
+      setImg('headerFounderImg', 'headerFounderInitials', saved.founder);
+      setBackdrop('station');
+    }
+
+    // ---------- Auth & Flow Helpers ----------
+    const DEMO_OTP = '482910';
+    let currentPhone = '';
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function sendOTP() {
+      sfx.click();
+      const phone = document.getElementById('phoneInput').value.replace(/\D/g, '');
+      if (phone.length !== 10) {
+        showToast('Enter a valid 10-digit mobile number.');
+        return;
+      }
+      currentPhone = phone;
+      document.getElementById('displayPhone').textContent = '+91 ' + phone;
+      document.getElementById('phoneStep').classList.add('hidden');
+      document.getElementById('otpStep').classList.remove('hidden');
+      showToast('Demo OTP: ' + DEMO_OTP);
+    }
+
+    function backToPhone() {
+      sfx.click();
+      document.getElementById('otpStep').classList.add('hidden');
+      document.getElementById('phoneStep').classList.remove('hidden');
+    }
+
+    function resendOTP() {
+      sfx.click();
+      showToast('Demo OTP resent: ' + DEMO_OTP);
+    }
+
+    function otpNext(el, idx) {
+      el.value = el.value.replace(/\D/g, '').slice(0, 1);
+      const boxes = document.querySelectorAll('.otp-box');
+      if (el.value && idx < boxes.length - 1) boxes[idx + 1].focus();
+    }
+
+    function verifyOTP() {
+      sfx.chime();
+      const code = Array.from(document.querySelectorAll('.otp-box')).map(b => b.value).join('');
+      if (code !== DEMO_OTP && code.length !== 6) {
+        showToast('Enter the 6-digit OTP (' + DEMO_OTP + ').');
+        return;
+      }
+      const unlocked = JSON.parse(localStorage.getItem('kgp_unlocked_phones') || '{}');
+      if (unlocked[currentPhone]) {
+        startIntroSequence();
+      } else {
+        showScreen('qrVaultScreen');
+        setTimeout(() => document.getElementById('vaultCard').classList.add('revealed'), 60);
+      }
+    }
+
+    function confirmLifetimePayment() {
+      sfx.chime();
+      const unlocked = JSON.parse(localStorage.getItem('kgp_unlocked_phones') || '{}');
+      if (currentPhone) unlocked[currentPhone] = true;
+      localStorage.setItem('kgp_unlocked_phones', JSON.stringify(unlocked));
+      showToast('Lifetime access unlocked!');
+      startIntroSequence();
+    }
+
+    function startIntroSequence() {
+      showScreen('introScreen');
+      const stage = document.getElementById('letterStage');
+      stage.innerHTML = '';
+      const word = 'KHARAGPUR';
+      [...word].forEach((ch, idx) => {
+        const span = document.createElement('span');
+        span.className = 'letter-tile w-8 h-10 sm:w-11 sm:h-12 rounded-xl bg-amber-400 text-slate-950 font-black text-lg sm:text-2xl shadow-lg shadow-amber-500/30';
+        span.textContent = ch;
+        stage.appendChild(span);
+        setTimeout(() => {
+          span.classList.add('dropped');
+          sfx.drum();
+        }, 250 + idx * 140);
+      });
+      setTimeout(() => document.getElementById('introSub').classList.remove('opacity-0'), 1700);
+      setTimeout(() => skipIntroToHome(), 3200);
+    }
+
+    function skipIntroToHome() {
+      sfx.click();
+      showScreen('appShell');
+      navigateToHome();
+    }
+
+    function logoutSession() {
+      closeModal('photosModal');
+      document.getElementById('vaultCard').classList.remove('revealed');
+      document.getElementById('otpStep').classList.add('hidden');
+      document.getElementById('phoneStep').classList.remove('hidden');
+      document.querySelectorAll('.otp-box').forEach(b => b.value = '');
+      showScreen('otpScreen');
+      showToast('Locked. Sign in with your mobile number.');
+    }
+
+    // ---------- Master 10-Folder Directory ----------
+    const kgpFolders = [
+      {
+        id: 'localities', short: 'Areas', title: 'Localities & Areas', subtitle: 'Every core colony & neighborhood in Kharagpur',
+        symbol: '📍', badge: '28+ Areas', sound: 'click', bg: 'station', accent: 'text-amber-300',
+        glow: 'rgba(245,158,11,0.75)', shadow: 'rgba(245,158,11,0.28)',
+        items: [
+          { tag: 'Core Town', name: 'Malancha & Dhekeya', desc: 'Malancha Main Road, evening stalls & key residential hub.', link: 'https://maps.google.com/?q=Malancha+Kharagpur' },
+          { tag: 'Core Town', name: 'Kharida & Bidhanpally', desc: 'Includes Bengali Para, Chunpara & Kharida Bazar.', link: 'https://maps.google.com/?q=Kharida+Kharagpur' },
+          { tag: 'Neighborhood', name: 'Bhagwanpur, Nimpura & Raka Jungle', desc: 'Quiet residential zones with temples and local markets.', link: 'https://maps.google.com/?q=Nimpura+Kharagpur' },
+          { tag: 'Hub', name: 'Inda & Gole Bazar', desc: 'Thakur Chawk, Jafala Road, main commercial market & Puratan Bazar.', link: 'https://maps.google.com/?q=Inda+Kharagpur' },
+          { tag: 'Campus', name: 'Hijli & IIT Kharagpur', desc: 'Hijli Co-operative Society, Prembazar & IIT Campus.', link: 'https://maps.google.com/?q=IIT+Kharagpur' }
+        ]
+      },
+      {
+        id: 'food', short: 'Food', title: 'Food & Dining', subtitle: 'Restaurants, South Indian tiffin & Malancha street stalls',
+        symbol: '🍜', badge: 'Eat Guide', sound: 'sizzle', bg: 'food', accent: 'text-orange-300',
+        glow: 'rgba(249,115,22,0.75)', shadow: 'rgba(249,115,22,0.28)',
+        items: [
+          { tag: 'Dining', name: 'Indie - Taste the Soul Food', desc: 'Inda, Kharagpur • Open 11:00 AM – 11:00 PM.', link: 'https://maps.google.com/?q=Indie+Taste+the+Soul+Food+Kharagpur' },
+          { tag: 'Street Food', name: 'Malancha Road Evening Stalls', desc: '4:30 PM – 10:30 PM • Momos, Rolls, Phuchka, Chowmein & Dosa.', link: 'https://maps.google.com/?q=Malancha+Main+Road+Kharagpur' },
+          { tag: 'South Indian', name: 'New Murgan Vilas & Gouri Vilas', desc: 'Popular South Indian tiffin spots in Inda, Malancha & Jhapatapur.', link: 'https://maps.google.com/?q=Gouri+Vilas+Kharagpur' },
+          { tag: 'Biryani & Chains', name: 'Das Biryani, Domino\'s & KFC', desc: 'Active dine-in & delivery across Kharagpur.', link: 'https://maps.google.com/?q=Das+Biryani+Kharagpur' }
+        ]
+      },
+      {
+        id: 'temples', short: 'Temples', title: 'Temples & Shrines', subtitle: 'Solapuri Mata, Kali, Durga & Shiva Mandirs',
+        symbol: '🛕', badge: 'Sacred', sound: 'bell', bg: 'temple', accent: 'text-amber-300',
+        glow: 'rgba(245,158,11,0.8)', shadow: 'rgba(245,158,11,0.32)',
+        items: [
+          { tag: 'Open 24h', name: 'Solapuri Mata Mandir (Inda)', desc: 'Thakur Chawk, Inda • Signature deity temple of Kharagpur.', link: 'https://maps.google.com/?q=Solapuri+Mata+Mandir+Inda+Kharagpur' },
+          { tag: 'Temple', name: 'Raka Jungle & Nalipada Mata Mandir', desc: 'Famous Mata shrines in Malancha & Gole Bazar areas.', link: 'https://maps.google.com/?q=Raka+Jungle+Mata+Mandir+Kharagpur' },
+          { tag: 'Temple', name: 'Kanakaa Durga & Barabatti Kali Mandir', desc: 'Nimpura Road & Kharida Main Road.', link: 'https://maps.google.com/?q=Barabatti+Kali+Mandir+Kharagpur' },
+          { tag: 'Shiva Temple', name: 'Barabetiya Shiv Temple', desc: 'NH 60, Barabetia • Timings: 7:00 AM – 5:00 PM.', link: 'https://maps.google.com/?q=Barabetiya+Shiv+Temple+Kharagpur' }
+        ]
+      },
+      {
+        id: 'grounds', short: 'Grounds', title: 'Playgrounds & Parks', subtitle: 'Cricket maidans, sports complexes & parks',
+        symbol: '🏏', badge: 'Sports', sound: 'hit', bg: 'park', accent: 'text-emerald-300',
+        glow: 'rgba(16,185,129,0.75)', shadow: 'rgba(16,185,129,0.28)',
+        items: [
+          { tag: 'Maidan', name: 'Dhobighat Ground', desc: '17, Malancha Main Rd, Bidhanpally • Cricket & football.', link: 'https://maps.google.com/?q=Dhobighat+Ground+Kharagpur' },
+          { tag: 'Ground', name: 'Classic Ground Mathurakati & R B C Ground', desc: 'Open sports grounds on Nimpura Road.', link: 'https://maps.google.com/?q=Mathurakati+Kharagpur' },
+          { tag: 'Park', name: 'Dr. B.R. Ambedkar Park', desc: 'Jhapatapur, South Side • Open Mon–Wed & Sat–Sun.', link: 'https://maps.google.com/?q=Ambedkar+Park+Jhapatapur+Kharagpur' },
+          { tag: 'Complex', name: 'Tata Sports Complex (IIT)', desc: 'IIT Kharagpur Main Road athletics complex.', link: 'https://maps.google.com/?q=Tata+Sports+Complex+IIT+Kharagpur' }
+        ]
+      },
+      {
+        id: 'festivals', short: 'Festivals', title: 'Festivals & Pandals', subtitle: 'Mata Puja, Durga Puja & Jagaddhatri zones',
+        symbol: '🪔', badge: 'Culture', sound: 'chime', bg: 'temple', accent: 'text-rose-300',
+        glow: 'rgba(244,63,94,0.75)', shadow: 'rgba(244,63,94,0.28)',
+        items: [
+          { tag: 'Signature', name: 'Solapuri Mata Puja & Mela', desc: 'Old Settlement, New Settlement, Malancha Road & Ayma.', link: 'https://maps.google.com/?q=Old+Settlement+Kharagpur' },
+          { tag: 'Durga Puja', name: 'Mathurakati & Ram Babu Pandal', desc: '28, Nimpura Rd • Famous theme pandal hub.', link: 'https://maps.google.com/?q=Mathurakati+Durga+Puja+Kharagpur' },
+          { tag: 'Celebration', name: 'Jagaddhatri Puja & Ravan Dahan', desc: 'Jhapatapur lighting & Ravan Maidan (New Settlement).', link: 'https://maps.google.com/?q=Ravan+Maidan+Kharagpur' }
+        ]
+      },
+      {
+        id: 'transport', short: 'Rail & Toto', title: 'Railway & Transport', subtitle: 'Kharagpur Jn platform & local routes',
+        symbol: '🚆', badge: 'Transit', sound: 'train', bg: 'redstation', accent: 'text-cyan-300',
+        glow: 'rgba(34,211,238,0.75)', shadow: 'rgba(34,211,238,0.28)',
+        items: [
+          { tag: 'Landmark', name: 'Kharagpur Junction Platform', desc: 'One of the world\'s longest railway platforms.', link: 'https://maps.google.com/?q=Kharagpur+Railway+Station' },
+          { tag: 'Heritage', name: 'Train Graveyard (Khemasuli)', desc: 'Jamsol, Kharagpur • Open 24 hours.', link: 'https://maps.google.com/?q=Train+Graveyard+Kharagpur' }
+        ]
+      },
+      {
+        id: 'shopping', short: 'Shopping', title: 'Malls & Markets', subtitle: 'Gole Bazar, Regent Mall & Style Baazar',
+        symbol: '🛍️', badge: 'Markets', sound: 'click', bg: 'station', accent: 'text-purple-300',
+        glow: 'rgba(168,85,247,0.75)', shadow: 'rgba(168,85,247,0.28)',
+        items: [
+          { tag: 'Mall', name: 'Style Baazar Kharagpur', desc: 'O T Rd, Opp. Axis Bank, Inda • 10:00 AM – 9:30 PM.', link: 'https://stylebaazar.in/', linkLabel: 'Visit Website' },
+          { tag: 'Mall', name: 'Regent Mall & Food Court', desc: 'Jhapatapur, South Side shopping & dining.', link: 'https://maps.google.com/?q=Regent+Mall+Kharagpur' },
+          { tag: 'Market', name: 'Gole Bazar Market', desc: 'Wholesale & retail clothing, electronics & jewelry.', link: 'https://maps.google.com/?q=Gole+Bazar+Kharagpur' }
+        ]
+      },
+      {
+        id: 'apps', short: 'Apps', title: 'Useful Apps in KGP', subtitle: 'Direct Play Store links for local services',
+        symbol: '📲', badge: 'Play Store', sound: 'chime', bg: 'station', accent: 'text-sky-300',
+        glow: 'rgba(56,189,248,0.75)', shadow: 'rgba(56,189,248,0.28)',
+        items: [
+          { tag: 'Food Delivery', name: 'Swiggy & Zomato', desc: 'Active in Inda, Malancha, Jhapatapur & IIT area.', link: 'https://play.google.com/store/apps/details?id=in.swiggy.android', linkLabel: 'Open Swiggy' },
+          { tag: 'Trains', name: 'UTS & Where is my Train', desc: 'Unreserved tickets & live Kharagpur Jn tracking.', link: 'https://play.google.com/store/apps/details?id=com.whereismytrain.android', linkLabel: 'Open App' },
+          { tag: 'Emergency', name: '112 India', desc: 'Official police & medical emergency app.', link: 'https://play.google.com/store/apps/details?id=in.cdac.ners.psa.mobile.android.national', linkLabel: 'Open 112 India' }
+        ]
+      },
+      {
+        id: 'emergency', short: 'Emergency', title: 'Emergency & Health', subtitle: 'Hospitals, helpline & 24/7 care',
+        symbol: '🚑', badge: '24/7 Care', sound: 'click', bg: 'station', accent: 'text-red-300',
+        glow: 'rgba(239,68,68,0.75)', shadow: 'rgba(239,68,68,0.28)',
+        items: [
+          { tag: 'Hospital', name: 'Railway Main Hospital', desc: 'Major railway hospital near Gole Bazar.', link: 'https://maps.google.com/?q=Railway+Main+Hospital+Kharagpur' },
+          { tag: 'Hospital', name: 'Kharagpur Sub-Divisional Hospital', desc: 'Public emergency & general healthcare.', link: 'https://maps.google.com/?q=Kharagpur+Sub+Divisional+Hospital' },
+          { tag: 'Campus', name: 'B.C. Roy Technology Hospital', desc: 'IIT Kharagpur campus hospital.', link: 'https://maps.google.com/?q=BC+Roy+Technology+Hospital+IIT+Kharagpur' }
+        ]
+      },
+      {
+        id: 'education', short: 'Education', title: 'Education Hub', subtitle: 'IIT Kharagpur, colleges & schools',
+        symbol: '🎓', badge: 'Campus', sound: 'chime', bg: 'iit', accent: 'text-indigo-300',
+        glow: 'rgba(129,140,248,0.75)', shadow: 'rgba(129,140,248,0.28)',
+        items: [
+          { tag: 'Institute', name: 'IIT Kharagpur', desc: 'India\'s premier institute of technology.', link: 'https://maps.google.com/?q=IIT+Kharagpur' },
+          { tag: 'Colleges', name: 'Kharagpur College & Hijli College', desc: 'Major degree colleges in Inda & Hijli.', link: 'https://maps.google.com/?q=Kharagpur+College+Inda' },
+          { tag: 'Schools', name: 'KV, St. Agnes & DAV Model School', desc: 'Well-known schools across Kharagpur.', link: 'https://maps.google.com/?q=DAV+Model+School+Kharagpur' }
+        ]
+      }
+    ];
+
+    function renderSymbolGrid() {
+      const grid = document.getElementById('symbolGrid');
+      if (!grid) return;
+      grid.innerHTML = kgpFolders.map(f => `
+        <button onclick="openFolder('${f.id}')" style="--tile-glow:${f.glow}; --tile-shadow:${f.shadow};" class="symbol-tile rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center gap-2 text-center cursor-pointer">
+          <span class="text-3xl sm:text-4xl leading-none">${f.symbol}</span>
+          <span class="text-[11px] sm:text-xs font-bold text-slate-100 leading-tight">${f.short}</span>
+        </button>
+      `).join('');
+    }
+    renderSymbolGrid();
+  </script>
+</body>
+</html>
