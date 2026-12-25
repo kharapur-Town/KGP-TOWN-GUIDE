@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <title>KGP — Kharagpur Town Guide | Founded by K. Aravind</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -99,23 +104,31 @@
       transform: translateY(0) scale(1) rotate(0deg);
     }
 
-    /* OTP input boxes */
-    .otp-box {
-      width: 44px;
-      height: 52px;
-      text-align: center;
-      font-size: 1.25rem;
-      font-weight: 800;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #fff;
-      transition: border-color 0.2s, background 0.2s;
+    /* Glass card surfaces & glowing symbol tiles */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
     }
-    .otp-box:focus {
-      outline: none;
-      border-color: #f59e0b;
-      background: rgba(245, 158, 11, 0.12);
+
+    .symbol-tile {
+      position: relative;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 26px var(--tile-shadow, rgba(245, 158, 11, 0.2));
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .symbol-tile:hover {
+      transform: translateY(-4px) scale(1.03);
+      border-color: var(--tile-glow, #f59e0b);
+      box-shadow: 0 14px 34px var(--tile-shadow, rgba(245, 158, 11, 0.38));
+    }
+    .symbol-tile:active {
+      transform: scale(0.94);
     }
 
     /* Offline badge pulse */
@@ -361,6 +374,19 @@
     }
     .anim-pan { transform-origin: 95px 128px; animation: panToss 0.9s ease-in-out infinite; }
 
+    /* Extra lively motions for icons, malls, apps & emergency */
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(-3deg); }
+    }
+    .anim-float { animation: floatBob 1.1s ease-in-out infinite; }
+
+    @keyframes pulseBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.14); }
+    }
+    .anim-pulse { transform-origin: center; animation: pulseBeat 0.8s ease-in-out infinite; }
+
     /* Content reveal animation when folder opens */
     .folder-enter { animation: folderPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     @keyframes folderPopIn {
@@ -395,108 +421,7 @@
     <span id="toastText">Notification</span>
   </div>
 
-  <!-- =========================================================
-       STEP 1: ENCRYPTED +91 PHONE NUMBER & OTP LOGIN
-       ========================================================= -->
-  <section id="otpScreen" class="screen active min-h-screen w-full flex-col items-center justify-center p-5">
-    <div class="glass-card w-full max-w-md rounded-3xl p-7 sm:p-8 relative overflow-hidden">
-      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
 
-      <div class="text-center mb-6">
-        <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/25 mb-4 font-black text-slate-950 text-lg">
-          KGP
-        </div>
-        <p class="text-[11px] font-bold tracking-[0.26em] text-amber-400 uppercase">Encrypted Login</p>
-        <h1 class="text-3xl font-black text-white mt-1">Kharagpur Guide</h1>
-        <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Verify your mobile number once. Paid accounts stay unlocked for <span class="text-amber-300 font-semibold">lifetime access</span>.</p>
-      </div>
-
-      <!-- Phone Step -->
-      <div id="phoneStep">
-        <label class="block text-xs font-semibold text-slate-300 mb-2">Mobile Number (India)</label>
-        <div class="flex gap-2 mb-4">
-          <span class="px-3.5 py-3.5 rounded-2xl bg-white/5 border border-white/10 text-sm font-bold text-slate-200 flex items-center">+91</span>
-          <input id="phoneInput" type="tel" maxlength="10" inputmode="numeric" placeholder="9876543210" class="flex-1 px-4 py-3.5 rounded-2xl bg-white/5 border border-white/10 focus:border-amber-400/70 focus:outline-none text-base font-semibold tracking-wider text-white placeholder-slate-500" />
-        </div>
-        <button onclick="sendOTP()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition cursor-pointer">
-          Send OTP
-        </button>
-      </div>
-
-      <!-- OTP Step -->
-      <div id="otpStep" class="hidden">
-        <p class="text-xs text-slate-300 text-center mb-3">
-          Enter 6-digit OTP sent to <strong id="displayPhone" class="text-amber-300"></strong>
-          <button onclick="backToPhone()" class="ml-1.5 underline text-slate-400 hover:text-white cursor-pointer">Change</button>
-        </p>
-        <div class="flex justify-center gap-2 mb-5">
-          <input class="otp-box" maxlength="1" inputmode="numeric" oninput="otpNext(this,0)" />
-          <input class="otp-box" maxlength="1" inputmode="numeric" oninput="otpNext(this,1)" />
-          <input class="otp-box" maxlength="1" inputmode="numeric" oninput="otpNext(this,2)" />
-          <input class="otp-box" maxlength="1" inputmode="numeric" oninput="otpNext(this,3)" />
-          <input class="otp-box" maxlength="1" inputmode="numeric" oninput="otpNext(this,4)" />
-          <input class="otp-box" maxlength="1" inputmode="numeric" oninput="otpNext(this,5)" />
-        </div>
-        <button onclick="verifyOTP()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition cursor-pointer">
-          Verify &amp; Continue
-        </button>
-        <button onclick="resendOTP()" class="w-full mt-2.5 py-2 text-xs text-slate-400 hover:text-amber-300 cursor-pointer">Resend OTP</button>
-      </div>
-
-      <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-center gap-2 text-[11px] text-slate-400">
-        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-        <span>HTTPS Encrypted • Bound to Your Phone Number</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================
-       STEP 2: CUSTOM BRANDED "KGP OFFICIAL PASS" ₹2 QR VAULT
-       ========================================================= -->
-  <section id="qrVaultScreen" class="screen min-h-screen w-full flex-col items-center justify-center p-5 vault-perspective">
-    <div id="vaultCard" class="vault-card glass-card w-full max-w-md rounded-3xl p-7 text-center relative overflow-hidden">
-      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500"></div>
-
-      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-[10px] font-extrabold tracking-widest uppercase text-amber-300 mb-3">
-        One-Time Lifetime Pass
-      </span>
-      <h2 class="text-2xl font-black text-white tracking-tight">KGP Official Pass</h2>
-      <p class="text-xs text-slate-300 mt-1 mb-5">Pay <strong class="text-amber-400 text-sm">₹2 once</strong> via any UPI app to permanently unlock your verified number.</p>
-
-      <!-- Branded KGP QR Frame (NO personal name displayed) -->
-      <div class="mx-auto w-56 h-56 rounded-2xl bg-white p-3 shadow-2xl shadow-amber-500/20 flex items-center justify-center relative overflow-hidden mb-3">
-        <img id="customQrImg" class="w-full h-full object-contain hidden" alt="KGP Official UPI QR" />
-        <svg id="defaultQrSvg" viewBox="0 0 120 120" class="w-full h-full">
-          <rect width="120" height="120" fill="#ffffff"/>
-          <rect x="8" y="8" width="32" height="32" rx="4" fill="#0b0f19"/><rect x="14" y="14" width="20" height="20" rx="2" fill="#fff"/><rect x="18" y="18" width="12" height="12" fill="#0b0f19"/>
-          <rect x="80" y="8" width="32" height="32" rx="4" fill="#0b0f19"/><rect x="86" y="14" width="20" height="20" rx="2" fill="#fff"/><rect x="90" y="18" width="12" height="12" fill="#0b0f19"/>
-          <rect x="8" y="80" width="32" height="32" rx="4" fill="#0b0f19"/><rect x="14" y="86" width="20" height="20" rx="2" fill="#fff"/><rect x="18" y="90" width="12" height="12" fill="#0b0f19"/>
-          <rect x="48" y="10" width="6" height="6" fill="#0b0f19"/><rect x="60" y="10" width="12" height="6" fill="#0b0f19"/>
-          <rect x="48" y="22" width="12" height="6" fill="#0b0f19"/><rect x="66" y="22" width="6" height="12" fill="#0b0f19"/>
-          <rect x="10" y="48" width="12" height="6" fill="#0b0f19"/><rect x="28" y="48" width="6" height="12" fill="#0b0f19"/>
-          <rect x="10" y="64" width="6" height="8" fill="#0b0f19"/><rect x="22" y="60" width="12" height="6" fill="#0b0f19"/>
-          <rect x="80" y="48" width="12" height="6" fill="#0b0f19"/><rect x="98" y="48" width="14" height="6" fill="#0b0f19"/>
-          <rect x="86" y="60" width="8" height="12" fill="#0b0f19"/><rect x="100" y="66" width="12" height="6" fill="#0b0f19"/>
-          <rect x="48" y="80" width="12" height="6" fill="#0b0f19"/><rect x="66" y="80" width="12" height="12" fill="#0b0f19"/>
-          <rect x="48" y="94" width="6" height="18" fill="#0b0f19"/><rect x="60" y="100" width="16" height="10" fill="#0b0f19"/>
-          <rect x="84" y="84" width="10" height="10" fill="#0b0f19"/><rect x="100" y="96" width="12" height="14" fill="#0b0f19"/>
-          <rect x="42" y="42" width="36" height="36" rx="8" fill="#f59e0b" stroke="#fff" stroke-width="3"/>
-          <text x="60" y="65" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="900" fill="#0b0f19">KGP</text>
-        </svg>
-      </div>
-
-      <label class="inline-flex items-center gap-1.5 text-[11px] text-amber-300 hover:text-amber-200 underline cursor-pointer mb-5">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-        <span>Upload / Swap Your KGP QR Image</span>
-        <input type="file" accept="image/*" class="hidden" onchange="uploadSlotPhoto(event, 'qr')" />
-      </label>
-
-      <button onclick="confirmLifetimePayment()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm shadow-xl shadow-amber-500/25 transition cursor-pointer">
-        I Paid ₹2 — Unlock Lifetime Access
-      </button>
-      <p class="text-[11px] text-slate-400 mt-3">Scan with PhonePe, Google Pay, or Paytm • No recurring charges.</p>
-    </div>
-  </section>
 
   <!-- =========================================================
        STEP 3: K. ARAVIND FOUNDER INTRO + "KHARAGPUR" DROP
@@ -534,7 +459,7 @@
   <!-- =========================================================
        MAIN APP SHELL (COMPACT SYMBOL GRID + 10 FOLDERS)
        ========================================================= -->
-  <div id="appShell" class="screen min-h-screen w-full flex-col pb-24">
+  <div id="appShell" class="screen active min-h-screen w-full flex-col pb-24">
     <!-- Top Header -->
     <header class="sticky top-0 z-40 w-full px-4 sm:px-6 py-3 bg-[#070a12]/80 backdrop-blur-xl border-b border-white/10">
       <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
@@ -640,14 +565,14 @@
       <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
         <div>
           <h3 class="text-base font-black text-white">Manage KGP Photos</h3>
-          <p class="text-[11px] text-slate-400">Saved permanently on this device for low-opacity folder backdrops</p>
+          <p class="text-[11px] text-slate-400">Published photos show for everyone. Uploads here change only this device until republished.</p>
         </div>
         <button onclick="closeModal('photosModal')" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white cursor-pointer">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-2.5" id="photoSlotsContainer"></div>
       <div class="p-4 border-t border-white/10 flex items-center justify-between gap-2">
         <button onclick="clearAllPhotos()" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 cursor-pointer">Reset Default</button>
-        <button onclick="logoutSession()" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-400/25 text-xs font-semibold text-red-300 cursor-pointer">Lock / Switch Phone</button>
+        <button onclick="logoutSession()" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-400/25 text-xs font-semibold text-red-300 cursor-pointer">Back to Guide</button>
       </div>
     </div>
   </div>
@@ -702,50 +627,83 @@
        SCRIPTS: AUDIO, PHOTO STORAGE, AUTH, FX & MASTER DATA
        ========================================================= -->
   <script>
-    // ---------- Photo Slot Registry (localStorage) ----------
+    // Published images are bundled with the app so every visitor sees the same photos.
+    // Changes made through Manage Photos are still saved only in the current browser.
+    const DEFAULT_PHOTOS = {
+      station: './station-sunset.jpg',
+      redstation: './redstation.jpg',
+      iit: './iit.jpg',
+      temple: './temple.jpg',
+      park: './garden.jpg',
+      grounds: './playground.jpg',
+      festival: './festival.jpg',
+      food: './restaurant.jpg',
+      founder: './founder.jpg'
+    };
     const PHOTO_SLOTS = [
       { key: 'station', label: 'Kharagpur Railway Station (Sunset)', desc: 'Used on Home, Localities, Apps, Shopping, Emergency' },
       { key: 'redstation', label: 'Red Station Building', desc: 'Used on Railway & Transport folder' },
       { key: 'iit', label: 'IIT Kharagpur Main Building', desc: 'Used on Education Hub folder' },
-      { key: 'temple', label: 'Temple Backdrop', desc: 'Used on Temples & Festivals folders' },
-      { key: 'park', label: 'Park / Green Ground Backdrop', desc: 'Used on Playgrounds & Parks folder' },
-      { key: 'food', label: 'Warm Restaurant Interior', desc: 'Used on Food & Dining folder' },
-      { key: 'founder', label: 'Founder Photo (K. Aravind)', desc: 'Shown on Intro & Header button' },
-      { key: 'qr', label: 'Custom KGP ₹2 UPI QR Code', desc: 'Shown on KGP Official Pass vault screen' }
+      { key: 'temple', label: 'Temple Backdrop', desc: 'Used on Temples folder' },
+      { key: 'festival', label: 'Durga Puja Backdrop', desc: 'Used on Festivals folder' },
+      { key: 'park', label: 'Garden Backdrop', desc: 'Used on Parks folder' },
+      { key: 'grounds', label: 'Playground Backdrop', desc: 'Used on Grounds folder' },
+      { key: 'food', label: 'Restaurant Backdrop', desc: 'Used on Food & Dining folder' },
+      { key: 'founder', label: 'Founder Photo (K. Aravind)', desc: 'Shown fully visible on Intro & Header' }
     ];
 
     function getSavedPhotos() {
-      try { return JSON.parse(localStorage.getItem('kgp_photos_v2') || '{}'); } catch { return {}; }
+      try { return { ...DEFAULT_PHOTOS, ...JSON.parse(localStorage.getItem('kgp_photos_v2') || '{}') }; }
+      catch { return { ...DEFAULT_PHOTOS }; }
     }
-
     function savePhoto(slot, dataUrl) {
       try {
         const all = getSavedPhotos();
         all[slot] = dataUrl;
         localStorage.setItem('kgp_photos_v2', JSON.stringify(all));
+        applySavedMedia();
+        renderPhotoSlots();
+        return true;
       } catch (e) {
-        showToast('Image too large to store—try a smaller photo.');
+        showToast('Could not save this photo. Choose a smaller image or clear some saved photos.');
+        return false;
       }
-      applySavedMedia();
-      renderPhotoSlots();
     }
 
     function uploadSlotPhoto(e, slot) {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        savePhoto(slot, ev.target.result);
-        showToast(`Saved "${slot}" photo!`);
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onerror = () => showToast('Could not read that photo. Please try another image.');
+      reader.onload = () => {
+        const image = new Image();
+        image.onerror = () => showToast('Could not open that photo. Please try another image.');
+        image.onload = () => {
+          const maxSide = 1280;
+          const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+          const context = canvas.getContext('2d');
+          if (!context) {
+            showToast('This browser could not prepare the photo. Please try another browser.');
+            return;
+          }
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          const compressedPhoto = canvas.toDataURL('image/jpeg', 0.78);
+          if (savePhoto(slot, compressedPhoto)) showToast('Photo saved on this device.');
+        };
+        image.src = reader.result;
       };
-      r.readAsDataURL(f);
+      reader.readAsDataURL(file);
+      e.target.value = '';
     }
 
     function clearAllPhotos() {
       localStorage.removeItem('kgp_photos_v2');
       applySavedMedia();
       renderPhotoSlots();
-      showToast('Reset to built-in Kharagpur backdrops.');
+      showToast('Reset to the published Kharagpur photos.');
     }
 
     function renderPhotoSlots() {
@@ -857,27 +815,32 @@
       shopping: {
         caption: 'Gole Bazar & Malls',
         svg: `<svg viewBox="0 0 240 200" class="w-full h-full">
-          <rect x="74" y="76" width="92" height="90" rx="14" fill="#a855f7" stroke="#f3e8ff" stroke-width="3"/>
-          <path d="M96 76 Q96 42 120 42 Q144 42 144 76" fill="none" stroke="#f3e8ff" stroke-width="5"/>
-          <circle class="anim-ripple" cx="120" cy="120" r="24" fill="none" stroke="#facc15" stroke-width="3"/>
+          <g class="anim-float">
+            <rect x="74" y="76" width="92" height="90" rx="14" fill="#a855f7" stroke="#f3e8ff" stroke-width="3"/>
+            <path d="M96 76 Q96 42 120 42 Q144 42 144 76" fill="none" stroke="#f3e8ff" stroke-width="5"/>
+            <circle cx="120" cy="122" r="14" fill="#facc15"/>
+          </g>
         </svg>`
       },
       apps: {
         caption: 'Useful KGP Apps',
         svg: `<svg viewBox="0 0 240 200" class="w-full h-full">
-          <rect x="78" y="34" width="84" height="136" rx="18" fill="#0f172a" stroke="#38bdf8" stroke-width="4"/>
-          <circle class="anim-ripple" cx="120" cy="100" r="22" fill="none" stroke="#38bdf8" stroke-width="3"/>
-          <rect x="96" y="64" width="20" height="20" rx="5" fill="#38bdf8"/>
-          <rect x="124" y="64" width="20" height="20" rx="5" fill="#f59e0b"/>
-          <rect x="96" y="92" width="20" height="20" rx="5" fill="#10b981"/>
-          <rect x="124" y="92" width="20" height="20" rx="5" fill="#f43f5e"/>
+          <g class="anim-pulse">
+            <rect x="78" y="34" width="84" height="136" rx="18" fill="#0f172a" stroke="#38bdf8" stroke-width="4"/>
+            <rect x="96" y="64" width="20" height="20" rx="5" fill="#38bdf8"/>
+            <rect x="124" y="64" width="20" height="20" rx="5" fill="#f59e0b"/>
+            <rect x="96" y="92" width="20" height="20" rx="5" fill="#10b981"/>
+            <rect x="124" y="92" width="20" height="20" rx="5" fill="#f43f5e"/>
+          </g>
         </svg>`
       },
       emergency: {
         caption: '24/7 Care & Helpline',
         svg: `<svg viewBox="0 0 240 200" class="w-full h-full">
-          <rect x="102" y="42" width="36" height="92" rx="8" fill="#ef4444"/>
-          <rect x="74" y="70" width="92" height="36" rx="8" fill="#ef4444"/>
+          <g class="anim-pulse">
+            <rect x="102" y="42" width="36" height="92" rx="8" fill="#ef4444"/>
+            <rect x="74" y="70" width="92" height="36" rx="8" fill="#ef4444"/>
+          </g>
           <polyline class="anim-ecg" points="16,158 76,158 92,130 108,180 124,142 138,158 224,158" fill="none" stroke="#fca5a5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>`
       },
@@ -1068,7 +1031,7 @@
       const img = document.getElementById('backdropPhoto');
       if (saved[key]) {
         img.src = saved[key];
-        img.style.opacity = '0.30';
+        img.style.opacity = '0.20';
         layer.style.background = FALLBACK_BG[key] || FALLBACK_BG.station;
       } else {
         img.removeAttribute('src');
@@ -1092,75 +1055,16 @@
           if (fb) fb.classList.remove('hidden');
         }
       };
-      setImg('customQrImg', 'defaultQrSvg', saved.qr);
       setImg('introFounderImg', 'introFounderInitials', saved.founder);
       setImg('headerFounderImg', 'headerFounderInitials', saved.founder);
       setBackdrop('station');
     }
 
-    // ---------- Auth & Flow Helpers ----------
-    const DEMO_OTP = '482910';
-    let currentPhone = '';
+    // ---------- Navigation Helpers ----------
 
     function showScreen(id) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
-    }
-
-    function sendOTP() {
-      sfx.click();
-      const phone = document.getElementById('phoneInput').value.replace(/\D/g, '');
-      if (phone.length !== 10) {
-        showToast('Enter a valid 10-digit mobile number.');
-        return;
-      }
-      currentPhone = phone;
-      document.getElementById('displayPhone').textContent = '+91 ' + phone;
-      document.getElementById('phoneStep').classList.add('hidden');
-      document.getElementById('otpStep').classList.remove('hidden');
-      showToast('Demo OTP: ' + DEMO_OTP);
-    }
-
-    function backToPhone() {
-      sfx.click();
-      document.getElementById('otpStep').classList.add('hidden');
-      document.getElementById('phoneStep').classList.remove('hidden');
-    }
-
-    function resendOTP() {
-      sfx.click();
-      showToast('Demo OTP resent: ' + DEMO_OTP);
-    }
-
-    function otpNext(el, idx) {
-      el.value = el.value.replace(/\D/g, '').slice(0, 1);
-      const boxes = document.querySelectorAll('.otp-box');
-      if (el.value && idx < boxes.length - 1) boxes[idx + 1].focus();
-    }
-
-    function verifyOTP() {
-      sfx.chime();
-      const code = Array.from(document.querySelectorAll('.otp-box')).map(b => b.value).join('');
-      if (code !== DEMO_OTP && code.length !== 6) {
-        showToast('Enter the 6-digit OTP (' + DEMO_OTP + ').');
-        return;
-      }
-      const unlocked = JSON.parse(localStorage.getItem('kgp_unlocked_phones') || '{}');
-      if (unlocked[currentPhone]) {
-        startIntroSequence();
-      } else {
-        showScreen('qrVaultScreen');
-        setTimeout(() => document.getElementById('vaultCard').classList.add('revealed'), 60);
-      }
-    }
-
-    function confirmLifetimePayment() {
-      sfx.chime();
-      const unlocked = JSON.parse(localStorage.getItem('kgp_unlocked_phones') || '{}');
-      if (currentPhone) unlocked[currentPhone] = true;
-      localStorage.setItem('kgp_unlocked_phones', JSON.stringify(unlocked));
-      showToast('Lifetime access unlocked!');
-      startIntroSequence();
     }
 
     function startIntroSequence() {
@@ -1190,12 +1094,8 @@
 
     function logoutSession() {
       closeModal('photosModal');
-      document.getElementById('vaultCard').classList.remove('revealed');
-      document.getElementById('otpStep').classList.add('hidden');
-      document.getElementById('phoneStep').classList.remove('hidden');
-      document.querySelectorAll('.otp-box').forEach(b => b.value = '');
-      showScreen('otpScreen');
-      showToast('Locked. Sign in with your mobile number.');
+      showScreen('appShell');
+      navigateToHome();
     }
 
     // ---------- Master 10-Folder Directory ----------
@@ -1236,7 +1136,7 @@
       },
       {
         id: 'grounds', short: 'Grounds', title: 'Playgrounds & Parks', subtitle: 'Cricket maidans, sports complexes & parks',
-        symbol: '🏏', badge: 'Sports', sound: 'hit', bg: 'park', accent: 'text-emerald-300',
+        symbol: '🏏', badge: 'Sports', sound: 'hit', bg: 'grounds', accent: 'text-emerald-300',
         glow: 'rgba(16,185,129,0.75)', shadow: 'rgba(16,185,129,0.28)',
         items: [
           { tag: 'Maidan', name: 'Dhobighat Ground', desc: '17, Malancha Main Rd, Bidhanpally • Cricket & football.', link: 'https://maps.google.com/?q=Dhobighat+Ground+Kharagpur' },
@@ -1247,7 +1147,7 @@
       },
       {
         id: 'festivals', short: 'Festivals', title: 'Festivals & Pandals', subtitle: 'Mata Puja, Durga Puja & Jagaddhatri zones',
-        symbol: '🪔', badge: 'Culture', sound: 'chime', bg: 'temple', accent: 'text-rose-300',
+        symbol: '🪔', badge: 'Culture', sound: 'chime', bg: 'festival', accent: 'text-rose-300',
         glow: 'rgba(244,63,94,0.75)', shadow: 'rgba(244,63,94,0.28)',
         items: [
           { tag: 'Signature', name: 'Solapuri Mata Puja & Mela', desc: 'Old Settlement, New Settlement, Malancha Road & Ayma.', link: 'https://maps.google.com/?q=Old+Settlement+Kharagpur' },
@@ -1317,6 +1217,19 @@
       `).join('');
     }
     renderSymbolGrid();
+
+    startIntroSequence();
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
   </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+

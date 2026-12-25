@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0b0f19"/>
+  <rect x="28" y="28" width="456" height="456" rx="96" fill="#151d2b" stroke="#fbbf24" stroke-width="14"/>
+  <path d="M90 160h332v34H90zm0 79h332v34H90zm0 79h332v34H90z" fill="#fbbf24" opacity=".16"/>
+  <text x="256" y="292" text-anchor="middle" font-family="Arial,sans-serif" font-size="116" font-weight="900" fill="#fbbf24">KGP</text>
+  <text x="256" y="366" text-anchor="middle" font-family="Arial,sans-serif" font-size="32" font-weight="700" letter-spacing="5" fill="#f8fafc">TOWN GUIDE</text>
+</svg>
